@@ -85,7 +85,7 @@ async function postSetupMessage(channelId: ChannelGuid): Promise<void> {
   }
 
   const legend: string =
-    "Tap the flag that matches your ride to grab a role:\n" +
+    "Tap a reaction to grab a role:\n" +
     resolved
       .map((m) => `root://emoji/${m.shortcode} -> ${m.roleName}`)
       .join("\n");
