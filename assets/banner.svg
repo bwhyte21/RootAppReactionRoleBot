@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="500" viewBox="0 0 2400 500">
+  <!-- ReactionRoleBot store banner. Export to PNG at 2400x500.
+       All content sits inside the middle 930 px safe zone (x 735..1665)
+       so it survives the store's tightest crop (~1.9:1 cards). -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#161b22"/>
+      <stop offset="1" stop-color="#0d1117"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#3fb950" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#3fb950" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="2400" height="500" fill="url(#bg)"/>
+  <rect width="2400" height="500" fill="url(#glow)"/>
+
+  <!-- faint emoji dots, kept far from the safe zone -->
+  <circle cx="240" cy="120" r="26" fill="#21262d"/>
+  <circle cx="2160" cy="390" r="32" fill="#21262d"/>
+  <circle cx="2200" cy="110" r="18" fill="#21262d"/>
+  <circle cx="180" cy="400" r="20" fill="#21262d"/>
+
+  <!-- safe-zone content: pill motif + title -->
+  <g>
+    <rect x="760" y="178" width="150" height="144" rx="48" fill="#ffffff"/>
+    <circle cx="808" cy="250" r="26" fill="#f5c518"/>
+    <circle cx="799" cy="245" r="4" fill="#24292f"/>
+    <circle cx="817" cy="245" r="4" fill="#24292f"/>
+    <path d="M 797 258 Q 808 267 819 258" stroke="#24292f" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <rect x="842" y="232" width="52" height="36" rx="10" fill="#24292f"/>
+    <circle cx="856" cy="250" r="6" fill="#3fb950"/>
+    <rect x="868" y="244" width="20" height="12" rx="6" fill="#8b949e"/>
+    <circle cx="896" cy="316" r="24" fill="#3fb950"/>
+    <rect x="892" y="302" width="8" height="28" rx="4" fill="#ffffff"/>
+    <rect x="882" y="310" width="28" height="8" rx="4" fill="#ffffff"/>
+  </g>
+
+  <text x="960" y="252" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="76" font-weight="700" fill="#ffffff">ReactionRoleBot</text>
+  <text x="962" y="316" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" fill="#8b949e">Let members pick their own roles by reacting to a message</text>
+</svg>
