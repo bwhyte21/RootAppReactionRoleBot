@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+docs/
+rootsdk.sqlite3
+tsconfig.tsbuildinfo
+*.pkg

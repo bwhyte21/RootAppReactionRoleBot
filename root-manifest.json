@@ -1,0 +1,40 @@
+{
+  "id": "ADMiIV9PhwmAySQrID6F1w",
+  "version": "1.0.1",
+  "package": {
+    "server": {
+      "launch": "dist/main.js",
+      "deploy": ["dist"],
+      "nodeModules": ["node_modules"]
+    }
+  },
+  "permissions": {
+    "community": {
+      "manageRoles": true
+    },
+    "channel": {
+      "createMessage": true,
+      "createMessageReaction": true
+    }
+  },
+  "settings": {
+    "groups": [
+      {
+        "key": "reactionRoles",
+        "title": "Reaction Roles",
+        "items": [
+          {
+            "key": "mappings",
+            "title": "Emoji-to-role mappings",
+            "description": "One mapping per line, formatted ':shortcode: = Role Name'. Example: :thumbsup: = Announcements",
+            "required": false,
+            "confirmation": "Save",
+            "text": {
+              "defaultValue": ""
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
