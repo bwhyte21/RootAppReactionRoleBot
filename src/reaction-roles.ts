@@ -4,6 +4,7 @@ import {
   CommunityRoleGuid,
   CommunityRoleListItem,
   MessageGuid,
+  UserGuid,
   RootApiException,
   ChannelMessageCreatedEvent,
   ChannelMessageReactionCreatedEvent,
@@ -14,6 +15,7 @@ import {
 
 interface ResolvedMapping {
   shortcode: string;
+  legendEmoji: string;
   roleId: CommunityRoleGuid;
   roleName: string;
 }
@@ -44,7 +46,26 @@ export function initializeReactionRoles(): void {
 async function onMessage(evt: ChannelMessageCreatedEvent): Promise<void> {
   if (evt.messageType === MessageType.System) return;
   if (!evt.messageContent?.startsWith(SETUP_COMMAND)) return;
+  if (!(await canManageRoles(evt.userId))) return;
   await postSetupMessage(evt.channelId);
+}
+
+// Only members who could already assign roles by hand may post the
+// setup legend; anyone else is silently ignored. Fails closed.
+async function canManageRoles(userId: UserGuid): Promise<boolean> {
+  try {
+    const member = await rootServer.community.communityMembers.get({ userId });
+    const roles = await rootServer.community.communityRoles.list();
+    return roles.some(
+      (role) =>
+        member.communityRoleIds.includes(role.id) &&
+        (role.communityPermission.communityManageRoles ||
+          role.communityPermission.communityFullControl),
+    );
+  } catch (xcpt: unknown) {
+    logException("authorize setup command", xcpt);
+    return false;
+  }
 }
 
 async function postSetupMessage(channelId: ChannelGuid): Promise<void> {
@@ -59,21 +80,34 @@ async function postSetupMessage(channelId: ChannelGuid): Promise<void> {
 
   const roles: CommunityRoleListItem[] =
     await rootServer.community.communityRoles.list();
+  const emojis = await rootServer.community.communityEmojis.list();
   const resolved: ResolvedMapping[] = [];
   const unknown: string[] = [];
   for (const mapping of mappings) {
     const role = roles.find(
       (r) => r.name.toLowerCase() === mapping.roleName.toLowerCase(),
     );
-    if (role) {
-      resolved.push({
-        shortcode: mapping.shortcode,
-        roleId: role.id,
-        roleName: role.name,
-      });
-    } else {
+    if (!role) {
       unknown.push(mapping.roleName);
+      continue;
     }
+
+    // Community emojis need their ID in reaction shortcodes and legend
+    // links; standard emojis use the bare two-colon shortcode.
+    const bare = mapping.shortcode.replace(/^:+|:+$/g, "");
+    const emoji = emojis.find(
+      (e) => e.shortcode.replace(/^:+|:+$/g, "") === bare,
+    );
+    const shortcode = emoji ? `:${bare}:${emoji.id}:` : mapping.shortcode;
+    const legendEmoji = emoji
+      ? `[:${bare}:](root://emoji/${bare}/${emoji.id})`
+      : `[${mapping.shortcode}](root://emoji/${mapping.shortcode})`;
+    resolved.push({
+      shortcode,
+      legendEmoji,
+      roleId: role.id,
+      roleName: role.name,
+    });
   }
 
   if (resolved.length === 0) {
@@ -86,9 +120,7 @@ async function postSetupMessage(channelId: ChannelGuid): Promise<void> {
 
   const legend: string =
     "Tap a reaction to grab a role:\n" +
-    resolved
-      .map((m) => `root://emoji/${m.shortcode} -> ${m.roleName}`)
-      .join("\n");
+    resolved.map((m) => `${m.legendEmoji} -> ${m.roleName}`).join("\n");
   const message = await rootServer.community.channelMessages.create({
     channelId,
     content: legend,

@@ -15,13 +15,16 @@ member reacts  -> role assigned
 member un-reacts -> role removed
 ```
 
-Emoji-to-role mappings are configured in the bot's settings, one per line:
+Emoji-to-role mappings are configured in the bot's settings, one per line or
+separated by semicolons:
 
-```
-:shortcode: = Role Name
-```
+`:shortcode: = Role Name`
 
 Example: `:thumbsup: = Announcements`
+
+Both standard emojis (`:thumbsup:`) and custom community emojis (`:adm:`) work;
+the bot resolves community emojis by shortcode and handles their ID-based
+reaction format automatically.
 
 ## Setup for community leaders
 
@@ -30,7 +33,9 @@ Example: `:thumbsup: = Announcements`
 2. Assign the bot to the target channel: Community settings -> Apps ->
    ReactionRoleBot -> Channel assignment.
 3. Add the emoji-to-role mappings in the bot's settings.
-4. Run `!reactionroles` in the channel.
+4. Run `!reactionroles` in the channel. Only members whose roles grant
+   Manage Roles or Full Control can trigger it; other members are
+   ignored.
 
 ## IMPORTANT: roles that carry permissions
 
