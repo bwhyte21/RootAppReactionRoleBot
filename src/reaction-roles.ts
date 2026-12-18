@@ -192,7 +192,7 @@ function readSettingMappings(): { shortcode: string; roleName: string }[] {
   const raw = readSettingText("mappings", "");
 
   const mappings: { shortcode: string; roleName: string }[] = [];
-  for (const line of raw.split("\n")) {
+  for (const line of raw.split(/[\n;]/)) {
     const separator = line.indexOf("=");
     if (separator === -1) continue;
     const shortcode = line.slice(0, separator).trim();

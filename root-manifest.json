@@ -1,6 +1,6 @@
 {
   "id": "ADMiIV9PhwmAySQrID6F1w",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "package": {
     "server": {
       "launch": "dist/main.js",
@@ -26,7 +26,7 @@
           {
             "key": "mappings",
             "title": "Emoji-to-role mappings",
-            "description": "One mapping per line, formatted ':shortcode: = Role Name'. Example: :thumbsup: = Announcements",
+            "description": "One mapping per line or separated by ';', formatted ':shortcode: = Role Name'. Example: :thumbsup: = Announcements",
             "required": false,
             "confirmation": "Save",
             "text": {
