@@ -14,6 +14,7 @@ import {
 
 interface ResolvedMapping {
   shortcode: string;
+  legendEmoji: string;
   roleId: CommunityRoleGuid;
   roleName: string;
 }
@@ -59,21 +60,34 @@ async function postSetupMessage(channelId: ChannelGuid): Promise<void> {
 
   const roles: CommunityRoleListItem[] =
     await rootServer.community.communityRoles.list();
+  const emojis = await rootServer.community.communityEmojis.list();
   const resolved: ResolvedMapping[] = [];
   const unknown: string[] = [];
   for (const mapping of mappings) {
     const role = roles.find(
       (r) => r.name.toLowerCase() === mapping.roleName.toLowerCase(),
     );
-    if (role) {
-      resolved.push({
-        shortcode: mapping.shortcode,
-        roleId: role.id,
-        roleName: role.name,
-      });
-    } else {
+    if (!role) {
       unknown.push(mapping.roleName);
+      continue;
     }
+
+    // Community emojis need their ID in reaction shortcodes and legend
+    // links; standard emojis use the bare two-colon shortcode.
+    const bare = mapping.shortcode.replace(/^:+|:+$/g, "");
+    const emoji = emojis.find(
+      (e) => e.shortcode.replace(/^:+|:+$/g, "") === bare,
+    );
+    const shortcode = emoji ? `:${bare}:${emoji.id}:` : mapping.shortcode;
+    const legendEmoji = emoji
+      ? `[:${bare}:](root://emoji/${bare}/${emoji.id})`
+      : `[${mapping.shortcode}](root://emoji/${mapping.shortcode})`;
+    resolved.push({
+      shortcode,
+      legendEmoji,
+      roleId: role.id,
+      roleName: role.name,
+    });
   }
 
   if (resolved.length === 0) {
@@ -86,9 +100,7 @@ async function postSetupMessage(channelId: ChannelGuid): Promise<void> {
 
   const legend: string =
     "Tap a reaction to grab a role:\n" +
-    resolved
-      .map((m) => `root://emoji/${m.shortcode} -> ${m.roleName}`)
-      .join("\n");
+    resolved.map((m) => `${m.legendEmoji} -> ${m.roleName}`).join("\n");
   const message = await rootServer.community.channelMessages.create({
     channelId,
     content: legend,
