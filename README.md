@@ -37,6 +37,24 @@ reaction format automatically.
    Manage Roles or Full Control can trigger it; other members are
    ignored.
 
+## Troubleshooting: bot is online but never responds
+
+A silent bot (no reply, no legend, not even an error message) almost
+always means a permission Deny is blocking it, not a bug. Root's rule
+is that Deny wins over every Allow, and roles can restrict the bot
+below the permissions its manifest requests. Check, in order:
+
+1. Channel assignment and Channel Visibility both include the channel
+   where you run the command.
+2. Every entry covering the bot in the channel's permissions (its own
+   entry, each of its roles, Everyone) for a Deny on Send Messages or
+   Add Reactions.
+3. The bot's roles for community-level denies.
+
+The quick fix is assigning the bot a role with Full Control (such as
+Admin), which bypasses every permission setting. The least-privilege
+fix is finding and flipping the underlying Deny.
+
 ## IMPORTANT: roles that carry permissions
 
 The bot can hand out any **cosmetic** role (name and color only) with no
