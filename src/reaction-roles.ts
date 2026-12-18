@@ -4,6 +4,7 @@ import {
   CommunityRoleGuid,
   CommunityRoleListItem,
   MessageGuid,
+  UserGuid,
   RootApiException,
   ChannelMessageCreatedEvent,
   ChannelMessageReactionCreatedEvent,
@@ -45,7 +46,26 @@ export function initializeReactionRoles(): void {
 async function onMessage(evt: ChannelMessageCreatedEvent): Promise<void> {
   if (evt.messageType === MessageType.System) return;
   if (!evt.messageContent?.startsWith(SETUP_COMMAND)) return;
+  if (!(await canManageRoles(evt.userId))) return;
   await postSetupMessage(evt.channelId);
+}
+
+// Only members who could already assign roles by hand may post the
+// setup legend; anyone else is silently ignored. Fails closed.
+async function canManageRoles(userId: UserGuid): Promise<boolean> {
+  try {
+    const member = await rootServer.community.communityMembers.get({ userId });
+    const roles = await rootServer.community.communityRoles.list();
+    return roles.some(
+      (role) =>
+        member.communityRoleIds.includes(role.id) &&
+        (role.communityPermission.communityManageRoles ||
+          role.communityPermission.communityFullControl),
+    );
+  } catch (xcpt: unknown) {
+    logException("authorize setup command", xcpt);
+    return false;
+  }
 }
 
 async function postSetupMessage(channelId: ChannelGuid): Promise<void> {

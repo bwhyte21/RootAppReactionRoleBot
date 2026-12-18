@@ -33,7 +33,9 @@ reaction format automatically.
 2. Assign the bot to the target channel: Community settings -> Apps ->
    ReactionRoleBot -> Channel assignment.
 3. Add the emoji-to-role mappings in the bot's settings.
-4. Run `!reactionroles` in the channel.
+4. Run `!reactionroles` in the channel. Only members whose roles grant
+   Manage Roles or Full Control can trigger it; other members are
+   ignored.
 
 ## IMPORTANT: roles that carry permissions
 
