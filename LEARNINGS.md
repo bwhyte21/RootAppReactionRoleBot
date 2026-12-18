@@ -103,3 +103,22 @@ Remediation: wait for the Root SDK to bump its dependencies, then
 re-run `npm audit`. Do not run `npm audit fix --force`; it would
 major-upgrade packages inside the SDK and likely break the packaging
 CLI.
+
+### 8. Silent bot means a permission Deny, not a code bug
+
+- Symptom: bot online, channel assignment and Channel Visibility both
+  set, mappings saved, role name correct - yet `!reactionroles`
+  produced no response at all, not even an error reply.
+- Cause: an entry covering the bot (one of its roles or a channel
+  permission overwrite) denied its manifest permissions. Root's model
+  is explicit: Deny wins over every Allow, and roles can restrict a
+  bot below what its manifest grants. The specific deny was never
+  isolated.
+- Fix that worked: assign the bot a role with Community Full Control
+  (the Admin role). Full Control bypasses Channel Visibility and every
+  permission setting, so the bot started responding immediately.
+- Lesson: when a bot is silent, trace permissions before touching
+  code - check every entry that covers it (its own channel entry,
+  each assigned role, Everyone) for a Deny on Send Messages or
+  Add Reactions. Admin is the blunt instrument and the quick fix;
+  the least-privilege fix is finding and flipping the deny.
